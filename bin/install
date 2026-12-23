@@ -22,15 +22,15 @@ install_semgrep() {
   venv_path="${install_path}/venv"
 
   echo "Creating virtualenv with $("$python" --version 2>&1) at ${venv_path}"
-  "$python" -m venv "$venv_path"
+  "$python" -I -m venv "$venv_path"
 
   echo "Installing semgrep ${version} from PyPI"
-  "${venv_path}/bin/python" -m pip install --quiet --disable-pip-version-check --upgrade pip
+  "${venv_path}/bin/python" -I -m pip install --quiet --disable-pip-version-check --upgrade pip
   # --only-binary keeps pip from trying to compile semgrep-core from source if
   # no wheel matches this platform / Python version.
   # Older semgrep releases pull in opentelemetry packages that import
   # pkg_resources, which setuptools removed in v81, so keep an older one around.
-  if ! "${venv_path}/bin/python" -m pip install --quiet --disable-pip-version-check \
+  if ! "${venv_path}/bin/python" -I -m pip install --quiet --disable-pip-version-check \
     --only-binary semgrep "semgrep==${version}" "setuptools<81"; then
     fail "pip could not install semgrep ${version}. Check that a wheel exists for this platform and that $("$python" --version 2>&1) meets its Python requirement (set ASDF_SEMGREP_PYTHON to use another interpreter)."
   fi

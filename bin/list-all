@@ -14,7 +14,7 @@ python="$(find_python)"
 releases_json="$(curl -fsSL "$PYPI_JSON_URL")" ||
   fail "could not fetch the semgrep version list from ${PYPI_JSON_URL}"
 
-"$python" -c '
+"$python" -I -c '
 import json, re, sys
 
 releases = json.load(sys.stdin)["releases"]

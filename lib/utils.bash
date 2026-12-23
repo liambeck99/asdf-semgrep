@@ -12,11 +12,16 @@ fail() {
 # shellcheck disable=SC2034 # used by the scripts that source this file
 readonly PYPI_JSON_URL="https://pypi.org/pypi/semgrep/json"
 
+# Every Python call in this plugin uses -I (isolated mode). Without it, Python
+# puts the current directory first on sys.path, so running `asdf install`
+# inside a checkout that contains e.g. json.py, pip/ or venv/ would execute
+# that code. -I also ignores PYTHON* env vars and the user site-packages.
+
 # Pick a Python interpreter. ASDF_SEMGREP_PYTHON overrides the search,
 # e.g. ASDF_SEMGREP_PYTHON=python3.12 asdf install semgrep latest
 is_usable_python() {
   command -v "$1" >/dev/null 2>&1 &&
-    "$1" -c 'import sys, venv; sys.exit(0 if sys.version_info[0] == 3 else 1)' >/dev/null 2>&1
+    "$1" -I -c 'import sys, venv; sys.exit(0 if sys.version_info[0] == 3 else 1)' >/dev/null 2>&1
 }
 
 find_python() {
