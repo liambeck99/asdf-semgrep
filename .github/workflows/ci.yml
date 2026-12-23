@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   plugin_test:
     strategy:
@@ -16,12 +19,20 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      - uses: asdf-vm/actions/setup@v4
+
       - name: Test plugin
-        uses: asdf-vm/actions/plugin-test@v4
-        with:
-          command: semgrep --version
+        run: |
+          asdf plugin add semgrep "file://$GITHUB_WORKSPACE"
+          asdf set semgrep latest
+          asdf install semgrep
+          asdf exec semgrep --version
